@@ -1,0 +1,39 @@
+# Download cache, models and runtime
+/work/
+/runtime/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.download
+*.part
+*.zip
+*.exe
+*.dll
+
+# Local measurements and private project materials
+/results/
+/memory/
+*.log
+/*.docx
+~$*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Python and editor state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
