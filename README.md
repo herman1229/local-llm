@@ -2,11 +2,13 @@
 
 在 Windows 上使用 llama.cpp 和 Qwen3.5-4B 完成本地知识问答、通信配置和网页聊天。韧性评估程序独立计算 11 项指标和三性得分。当前使用合成数据，不连接设备。
 
-**v0.4.0 本地研究版**　[中文网页演示](docs/rag.md#本机演示) · [多轮追问、资料管理和开源参考](docs/rag-workspace.md) · [11 项指标](contracts/README.md) · [JSON 与手算步骤](docs/evaluation.md) · [待师兄确认的假设](docs/assumptions.md) · [知识库](knowledge/README.md) · [RAG 安装、调研与实测](docs/rag.md)
+**v0.4.1 本地研究版**　[中文网页演示](docs/rag.md#本机演示) · [多轮追问、资料管理和开源参考](docs/rag-workspace.md) · [11 项指标](contracts/README.md) · [JSON 与手算步骤](docs/evaluation.md) · [待师兄确认的假设](docs/assumptions.md) · [知识库](knowledge/README.md) · [RAG 安装、调研与实测](docs/rag.md)
 
 已部署的电脑可双击 **网页聊天（中文版）.cmd**，切换到 **知识库问答**，点选“Pc1 和 Pc2 的分母有什么区别？”，再点回答中的数字查看高亮原文。刷新后追问“后者的分母是什么？”。进入 **知识库管理** 可搜索内容并预览上传资料。只想核对示例时运行 `python -X utf8 examples/recheck.py`，不需要下载模型或安装第三方库。
 
 **首次使用**　[克隆并安装](#克隆并安装) · [运行示例](#运行示例) · [权重与离线部署](#权重与离线部署) · [实验复现](#实验复现) · [更新日志](CHANGELOG.md)
+
+如旧标签页仅显示 Llama Chat，请打开[新版入口](http://127.0.0.1:18091/assistant)。启动器会更新页面资源，保留浏览器站点数据和历史会话。
 
 ## 当前功能
 
@@ -74,7 +76,7 @@ python -X utf8 demo.py "带宽10 MHz，优先保证可靠性。"
 .\.venv\Scripts\python.exe -X utf8 chat_zh.py
 ```
 
-等待浏览器自动打开 [中文页面](http://127.0.0.1:18091/)。也可单独运行 `python -X utf8 chat_local.py` 打开[原版页面](http://127.0.0.1:18090/)。保留启动窗口，使用结束后回到对应窗口按回车。中文版若复用了原版服务，需在原版窗口退出才能释放显存。
+等待浏览器自动打开 [中文页面](http://127.0.0.1:18091/assistant)。也可单独运行 `python -X utf8 chat_local.py` 打开[原版页面](http://127.0.0.1:18090/)。保留启动窗口，使用结束后回到对应窗口按回车。中文版若复用了原版服务，需在原版窗口退出才能释放显存。
 
 网页仅绑定回环地址。安装完成后本地文本推理可离线使用。联网搜索和外部工具另计。终端演示和网页服务会分别加载模型，在 8 GB 显卡上建议交替使用。
 

@@ -11,6 +11,7 @@ const scrollArea = byId("scroll");
 let pending = false;
 
 window.addEventListener("DOMContentLoaded", () => {
+  if (typeof retireLegacyCache !== "function") chat.src = "/?native=1";
   if (typeof restore === "function") return;
   byId("knowledge").disabled = byId("manage").disabled = true;
   const note = add(document.body, "div", "新版知识库需要重启中文服务。请回到原启动窗口按回车退出，再双击“网页聊天（中文版）.cmd”。", "warning");

@@ -3,6 +3,7 @@
 import http.client, http.server, gzip, time, json, subprocess, webbrowser, sys, threading
 from urllib.parse import urlsplit
 import socket
+import hashlib
 import sqlite3
 from resilience.library import RequestError
 from chat_local import args, Path, url, http as opener
@@ -12,12 +13,25 @@ local = "http://127.0.0.1:18091"
 dictionary = json.loads(Path("zh/strings.json").read_text("utf8"))
 assets = {
     "/": ("zh/index.html", "text/html"),
+    "/assistant": ("zh/index.html", "text/html"),
+    "/service-worker.js": ("zh/retire-worker.js", "text/javascript"),
+    "/sw.js": ("zh/retire-worker.js", "text/javascript"),
+    "/zh/start.js": ("zh/start.js", "text/javascript"),
     "/zh/app.js": ("zh/app.js", "text/javascript"),
     "/zh/app.css": ("zh/app.css", "text/css"),
     "/zh/workspace.js": ("zh/workspace.js", "text/javascript"),
     "/zh/workspace.css": ("zh/workspace.css", "text/css"),
 }
 rag_lock = threading.Lock()
+
+
+def page_bytes():
+    html = Path("zh/index.html").read_text("utf-8")
+    for path, (file, _) in assets.items():
+        if path.startswith("/zh/"):
+            version = hashlib.sha256(Path(file).read_bytes()).hexdigest()[:12]
+            html = html.replace(f'"{path}"', f'"{path}?v={version}"')
+    return html.encode()
 
 
 def translate(data):
@@ -71,7 +85,9 @@ class Local(http.server.BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
@@ -165,7 +181,9 @@ class Local(http.server.BaseHTTPRequestHandler):
         )
         if path in assets and self.command in ("GET", "HEAD") and not native:
             filename, mime = assets[path]
-            return self.reply(200, Path(filename).read_bytes(), mime)
+            return self.reply(
+                200, page_bytes() if mime == "text/html" else Path(filename).read_bytes(), mime
+            )
         conn = http.client.HTTPConnection("127.0.0.1", 18090, timeout=300)
         started = False
         try:
@@ -255,13 +273,14 @@ def main(port=18091):
             with opener.open(url + "/props", timeout=4) as r:
                 if "Qwen3.5-4B.gguf" not in str(json.load(r).get("model_path")):
                     raise RuntimeError("18090 端口有其他服务")
-            print("中文聊天页面", local, flush=True)
+            launch = f"{local}/assistant?launch={time.time_ns()}"
+            print("中文聊天页面", launch, flush=True)
             if "--check" in sys.argv:
                 threading.Timer(240, server.shutdown).start()
                 server.serve_forever()
             else:
                 threading.Thread(target=server.serve_forever, daemon=True).start()
-                webbrowser.open(local)
+                webbrowser.open(launch)
                 print(
                     "本窗口启动的模型会随窗口退出。"
                     if proc
