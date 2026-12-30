@@ -2,6 +2,9 @@
 
 import http.client, http.server, gzip, time, json, subprocess, webbrowser, sys, threading
 from urllib.parse import urlsplit
+import socket
+import sqlite3
+from resilience.library import RequestError
 from chat_local import args, Path, url, http as opener
 
 
@@ -11,6 +14,8 @@ assets = {
     "/": ("zh/index.html", "text/html"),
     "/zh/app.js": ("zh/app.js", "text/javascript"),
     "/zh/app.css": ("zh/app.css", "text/css"),
+    "/zh/workspace.js": ("zh/workspace.js", "text/javascript"),
+    "/zh/workspace.css": ("zh/workspace.css", "text/css"),
 }
 rag_lock = threading.Lock()
 
@@ -81,22 +86,49 @@ class Local(http.server.BaseHTTPRequestHandler):
             return self.reply(405, dict(error="仅支持 POST"))
         if self.headers.get_content_type() != "application/json":
             return self.reply(415, dict(error="需要 JSON 请求"))
-        if size > 4096:
+        workspace = self.path == "/zh/workspace"
+        if size > (8 * 1024 * 1024 if workspace else 4096):
             return self.reply(413, dict(error="请求过长"))
         try:
             body = json.loads(self.rfile.read(size).decode("utf-8"))
-            question = body["question"].strip()
-            if set(body) != {"question"} or not 1 <= len(question) <= 240 or "<|" in question:
+            if not isinstance(body, dict):
                 raise ValueError()
-            question.encode("utf-8")
+            if workspace:
+                if body.get("action") not in (
+                    "preview",
+                    "import",
+                    "remove",
+                    "catalog",
+                    "chats",
+                    "history",
+                    "rename",
+                    "delete",
+                ):
+                    raise ValueError()
+                json.dumps(body, ensure_ascii=False).encode()
+            else:
+                question = body["question"].strip()
+                if (
+                    set(body) not in ({"question"}, {"question", "owner", "chat", "after"})
+                    or not 1 <= len(question) <= 240
+                    or "<|" in question
+                ):
+                    raise ValueError()
+                question.encode("utf-8")
         except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
             return self.reply(400, dict(error="请提交 1 至 240 字的问题，不含模型控制标记。"))
-        if not rag_lock.acquire(blocking=False):
-            return self.reply(429, dict(error="另一条知识库提问正在处理，请稍后重试。"))
+        if not rag_lock.acquire(
+            timeout=150 if workspace and body["action"] in ("chats", "history", "catalog") else 0
+        ):
+            return self.reply(429, dict(error="知识库正在处理另一条请求，请稍后重试。"))
         try:
-            from resilience.web import ask
+            from resilience.web import process
 
-            data = ask(question)
+            data = process(body)
+        except RequestError as e:
+            return self.reply(400, dict(error=str(e)))
+        except sqlite3.Error:
+            return self.reply(503, dict(error="本地数据库不可用，请检查目录权限及磁盘空间。"))
         except ImportError:
             return self.reply(
                 503, dict(error="缺少知识库依赖。请按 docs/rag.md 安装后重启中文版。")
@@ -113,7 +145,7 @@ class Local(http.server.BaseHTTPRequestHandler):
 
     def forward(self):
         if (
-            self.headers.get("Host") != "127.0.0.1:18091"
+            self.headers.get("Host") != urlsplit(local).netloc
             or self.headers.get("Origin", local) != local
             or not self.path.startswith("/")
             or self.path.startswith("//")
@@ -126,7 +158,7 @@ class Local(http.server.BaseHTTPRequestHandler):
         if not 0 <= size <= 64 * 1024 * 1024:
             return self.send_error(413)
         path = urlsplit(self.path).path
-        if path == "/zh/ask":
+        if path in ("/zh/ask", "/zh/workspace"):
             return self.knowledge(size)
         native = path == "/" and (
             self.path == "/?native=1" or self.headers.get("Sec-Fetch-Dest") == "iframe"
@@ -192,10 +224,21 @@ def running():
         return False
 
 
-def main():
+class WebServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def main(port=18091):
+    global local
     proc = None
     log = None
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 18091), Local) as server:
+    with WebServer(("127.0.0.1", port), Local) as server:
+        local = f"http://127.0.0.1:{server.server_port}"
         try:
             if not running():
                 Path("work").mkdir(exist_ok=True)
@@ -224,8 +267,10 @@ def main():
                     if proc
                     else "已共用英文版的模型，请保持英文版服务运行。"
                 )
-                input("在这里按回车退出中文版。")
-                server.shutdown()
+                try:
+                    input("在这里按回车退出中文版。")
+                finally:
+                    server.shutdown()
         finally:
             if proc and proc.poll() is None:
                 proc.terminate()
@@ -235,4 +280,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError as exc:
+        if getattr(exc, "winerror", None) in (10048, 10013):
+            sys.exit("无法绑定本机端口 18091。请先在已运行的中文版窗口按回车退出，然后重新启动。")
+        raise

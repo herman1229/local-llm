@@ -16,6 +16,7 @@
 # Local measurements and private project materials
 /results/
 /memory/
+/local_data/
 *.log
 /*.docx
 ~$*

@@ -75,7 +75,7 @@ class Encoder:
 
 
 class Index:
-    def __init__(self, mode="hybrid"):
+    def __init__(self, mode="hybrid", *, extra=None, encoder=None):
         self.mode = mode
         self.fixed = (KB / "fixed.md").read_text("utf-8").strip()
         self.cards = {
@@ -83,6 +83,8 @@ class Index:
             for p in sorted(KB.glob("*.md"))
             if p.stem not in ("README", "fixed")
         }
+        if extra:
+            self.cards.update(extra)
         self.hash = fingerprint(dict(fixed=self.fixed, cards=self.cards))
         self.texts = {}
         for k, card in self.cards.items():
@@ -94,8 +96,13 @@ class Index:
         self.df = Counter(term for freq in self.tf.values() for term in freq)
         self.avg = sum(c.total() for c in self.tf.values()) / len(self.tf)
         if mode != "bm25":
-            self.encoder = Encoder()
-            self.emb = self.encoder.encode(list(self.texts.values()))
+            import numpy as np
+
+            self.encoder = encoder or Encoder()
+            texts = list(self.texts.values())
+            self.emb = np.vstack(
+                [self.encoder.encode(texts[i : i + 16]) for i in range(0, len(texts), 16)]
+            )
 
     def bm25(self, query):
         n = len(self.cards)

@@ -1,4 +1,4 @@
-"""Read-only adapter for the Chinese web UI. Share the existing 18090 model."""
+"""Browser RAG and local library. Share the existing 18090 model."""
 
 from functools import lru_cache
 import http.client
@@ -6,13 +6,22 @@ import json
 import re
 from . import ROOT
 from .evaluate import load
-from .rag import answer, prepare, snapshot
-from .search import Index
+from .rag import snapshot
+from .dialogue import respond
+from .search import Index, Encoder
+from . import library
+
+
+@lru_cache(maxsize=1)
+def encoder():
+    return Encoder()
 
 
 @lru_cache(maxsize=1)
 def resources():
-    return Index(), snapshot(load(ROOT / "examples/case2.input.json"))
+    with library.database() as db:
+        extra = library.cards(library.uploads(db))
+    return Index(extra=extra, encoder=encoder()), snapshot(load(ROOT / "examples/case2.input.json"))
 
 
 @lru_cache(maxsize=1)
@@ -65,7 +74,11 @@ def present(result):
                 title=title.removeprefix("# "),
                 source=source,
                 documents=documents,
-                file="examples/case2.input.json" if key == "sample" else f"knowledge/{key}.md",
+                file=(
+                    "examples/case2.input.json"
+                    if key == "sample"
+                    else (title[2:] if key.startswith("user_") else f"knowledge/{key}.md")
+                ),
                 original=text,
             )
         )
@@ -79,6 +92,35 @@ def present(result):
     )
 
 
-def ask(question):
+def ask(question, recent=()):
     index, sample = resources()
-    return present(answer(prepare(index, question, sample), generate))
+    return respond(index, sample, question, recent, generate, present)
+
+
+def process(body):
+    if "action" not in body and "chat" not in body:
+        return ask(body["question"].strip())
+    action = body.get("action", "ask")
+    if action == "preview":
+        return library.preview(body)
+    with library.database() as db:
+        if action == "ask":
+            return library.converse(db, body, ask)
+        if action in ("import", "remove"):
+            result = library.modify(db, body, lambda extra: Index(extra=extra, encoder=encoder()))
+            resources.cache_clear()
+            return result
+        if action == "catalog":
+            docs = library.uploads(db)
+            index = Index("bm25", extra=library.cards(docs))
+            items = [
+                dict(
+                    id=key,
+                    title=card.splitlines()[0][2:],
+                    text=card,
+                    source=card.splitlines()[1][3:],
+                )
+                for key, card in {"fixed": index.fixed, **index.cards}.items()
+            ]
+            return dict(items=items, hash=index.hash)
+        return library.chats(db, body)
