@@ -2,9 +2,9 @@
 
 在 Windows 上使用 llama.cpp 和 Qwen3.5-4B 完成本地知识问答、通信配置和网页聊天。韧性评估程序独立计算 11 项指标和三性得分。当前使用合成数据，不连接设备。
 
-**v0.2.0 本地研究版**　[11 项指标](contracts/README.md) · [JSON 与手算步骤](docs/evaluation.md) · [待师兄确认的假设](docs/assumptions.md) · [知识库](knowledge/README.md) · [RAG 安装、调研与实测](docs/rag.md)
+**v0.3.0 本地研究版**　[中文网页演示](docs/rag.md#本机演示) · [11 项指标](contracts/README.md) · [JSON 与手算步骤](docs/evaluation.md) · [待师兄确认的假设](docs/assumptions.md) · [知识库](knowledge/README.md) · [RAG 安装、调研与实测](docs/rag.md)
 
-已有本版和运行环境时，双击 **韧性知识问答.cmd** 可问“Pc1 和 Pc2 的分母有什么区别？”或“样例第三轮综合分是多少？”。只想核对示例时运行 `python -X utf8 examples/recheck.py`，不需要下载模型或安装第三方库。
+已部署的电脑可双击 **网页聊天（中文版）.cmd**，切换到 **知识库问答**，点选“Pc1 和 Pc2 的分母有什么区别？”，再点回答中的数字查看高亮原文。只想核对示例时运行 `python -X utf8 examples/recheck.py`，不需要下载模型或安装第三方库。
 
 **首次使用**　[克隆并安装](#克隆并安装) · [运行示例](#运行示例) · [权重与离线部署](#权重与离线部署) · [实验复现](#实验复现) · [更新日志](CHANGELOG.md)
 
@@ -15,17 +15,17 @@
 | 韧性知识问答.cmd | 检索本地知识、引用原文、读取程序复算的模拟分数 | 18092 |
 | python -m resilience.evaluate | 校验评估输入、逐项计算和多轮赋权，见[样例输入](examples/case2.input.json)与[结果](examples/case2.output.json) | 无 |
 | 通信配置.cmd | 单轮输入、JSON Schema 约束、带宽与目标校验、异常转人工复核 | 18089 |
-| 网页聊天（中文版）.cmd | 多轮聊天，翻译主要配置项与帮助文字，自动启动或复用本地后端 | 18091 和 18090 |
+| 网页聊天（中文版）.cmd | 普通对话与知识库问答共用模型，支持模式切换和引用展开 | 18091 和 18090 |
 | 网页聊天.cmd | llama.cpp 自带的 Llama Chat 原版页面 | 18090 |
 | demo.py 和 memory_test.py | 采集首字延迟、生成速度、重复一致性、用例结果和显存使用量 | 18089 |
 
-网页用于自由对话，不经过通信配置校验。浏览器可将 TXT 和带文字层的 PDF 转成文本。当前版本没有可靠的 DOCX 正文解析，也没有加载视觉组件。扫描件请先做文字识别。中文入口使用独立的浏览器存储，部分菜单仍为英文。
+普通对话不经过通信配置校验。浏览器可将 TXT 和带文字层的 PDF 转成文本。当前版本没有可靠的 DOCX 正文解析，也没有加载视觉组件。扫描件请先做文字识别。普通对话上传的附件不会进入知识库。中文入口使用独立的浏览器存储，部分菜单仍为英文。
 
 ## 克隆并安装
 
 准备 Windows x64、Git、64 位 Python 3.11–3.13、系统自带的 curl.exe 和可用的 NVIDIA 显卡驱动。本项目固定使用 CUDA 13.5 版运行库。基础演示只用 Python 标准库。建议预留 6 GB 磁盘空间。评估和 RAG 的附加依赖见[安装步骤](docs/rag.md)。
 
-下方公开仓库命令用于基础版。研究分支含内部资料摘编，目前仅保存在本地。使用研究版需取得含 `v0.2.0` 的副本。
+下方公开仓库命令用于基础版。研究分支含内部资料摘编，目前仅保存在本地。使用双模式网页需取得含 `v0.3.0` 的副本。
 
 实测环境为 Windows 11、Python 3.13.5、RTX 5060 Laptop 8 GB、驱动 616.56、16 GiB 内存。其他显卡和驱动组合需要实测。脚本默认监测第 0 张 NVIDIA 显卡。
 
@@ -71,7 +71,7 @@ python -X utf8 demo.py "带宽10 MHz，优先保证可靠性。"
 **方式二：浏览器聊天。** 双击“网页聊天（中文版）.cmd”，或运行以下命令。
 
 ```powershell
-python -X utf8 chat_zh.py
+.\.venv\Scripts\python.exe -X utf8 chat_zh.py
 ```
 
 等待浏览器自动打开 [中文页面](http://127.0.0.1:18091/)。也可单独运行 `python -X utf8 chat_local.py` 打开[原版页面](http://127.0.0.1:18090/)。保留启动窗口，使用结束后回到对应窗口按回车。中文版若复用了原版服务，需在原版窗口退出才能释放显存。
@@ -123,7 +123,7 @@ python -X utf8 memory_test.py
 
 ## 开发与版本管理
 
-安装 jsonschema 后，默认测试可离线执行，跳过 BGE 与 Qwen 集成测试。[全量测试](docs/rag.md)需先在本机部署两种模型。
+安装 jsonschema 后，默认测试可离线执行，跳过 BGE、Qwen 和浏览器集成测试。[全量测试](docs/rag.md#中文网页回归)需先在本机部署两种模型与浏览器测试依赖。
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
