@@ -149,7 +149,14 @@ def answer(report, generate):
         text = "\n".join(f"【{title}】{line}" for k, title, line in selected)
         if set(refs) & {"sample", "trial"}:
             text = "仅供模拟，待确认。\n" + text.replace("【【待确认】", "【")
-        return dict(result, status="draft", answer=text, sources=refs, lines=lines)
+        return dict(
+            result,
+            status="draft",
+            answer=text,
+            sources=refs,
+            lines=lines,
+            excerpts=[dict(id=k, text=line) for k, _, line in selected],
+        )
     except (ValueError, KeyError, TypeError, AttributeError):
         return result
 

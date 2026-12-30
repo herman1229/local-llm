@@ -1,11 +1,18 @@
 """只在回环地址提供中文显示，原版服务仍在 18090。"""
 
 import http.client, http.server, gzip, time, json, subprocess, webbrowser, sys, threading
+from urllib.parse import urlsplit
 from chat_local import args, Path, url, http as opener
 
 
 local = "http://127.0.0.1:18091"
 dictionary = json.loads(Path("zh/strings.json").read_text("utf8"))
+assets = {
+    "/": ("zh/index.html", "text/html"),
+    "/zh/app.js": ("zh/app.js", "text/javascript"),
+    "/zh/app.css": ("zh/app.css", "text/css"),
+}
+rag_lock = threading.Lock()
 
 
 def translate(data):
@@ -53,6 +60,57 @@ class Local(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def reply(self, status, data, mime="application/json"):
+        if isinstance(data, dict):
+            data = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        )
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def knowledge(self, size):
+        if self.command != "POST":
+            return self.reply(405, dict(error="仅支持 POST"))
+        if self.headers.get_content_type() != "application/json":
+            return self.reply(415, dict(error="需要 JSON 请求"))
+        if size > 4096:
+            return self.reply(413, dict(error="请求过长"))
+        try:
+            body = json.loads(self.rfile.read(size).decode("utf-8"))
+            question = body["question"].strip()
+            if set(body) != {"question"} or not 1 <= len(question) <= 240 or "<|" in question:
+                raise ValueError()
+            question.encode("utf-8")
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            return self.reply(400, dict(error="请提交 1 至 240 字的问题，不含模型控制标记。"))
+        if not rag_lock.acquire(blocking=False):
+            return self.reply(429, dict(error="另一条知识库提问正在处理，请稍后重试。"))
+        try:
+            from resilience.web import ask
+
+            data = ask(question)
+        except ImportError:
+            return self.reply(
+                503, dict(error="缺少知识库依赖。请按 docs/rag.md 安装后重启中文版。")
+            )
+        except (ValueError, FileNotFoundError):
+            return self.reply(
+                503, dict(error="请检查知识卡、样例和向量模型，按 docs/rag.md 校验后重启。")
+            )
+        except (OSError, http.client.HTTPException, RuntimeError):
+            return self.reply(502, dict(error="本地模型暂时无法回答，请检查 18090 服务后重试。"))
+        finally:
+            rag_lock.release()
+        return self.reply(200, data)
+
     def forward(self):
         if (
             self.headers.get("Host") != "127.0.0.1:18091"
@@ -61,11 +119,24 @@ class Local(http.server.BaseHTTPRequestHandler):
             or self.path.startswith("//")
         ):
             return self.send_error(403)
-        conn = http.client.HTTPConnection("127.0.0.1", 18090, timeout=300)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 <= size <= 64 * 1024 * 1024:
-                return self.send_error(413)
+        except ValueError:
+            return self.send_error(400)
+        if not 0 <= size <= 64 * 1024 * 1024:
+            return self.send_error(413)
+        path = urlsplit(self.path).path
+        if path == "/zh/ask":
+            return self.knowledge(size)
+        native = path == "/" and (
+            self.path == "/?native=1" or self.headers.get("Sec-Fetch-Dest") == "iframe"
+        )
+        if path in assets and self.command in ("GET", "HEAD") and not native:
+            filename, mime = assets[path]
+            return self.reply(200, Path(filename).read_bytes(), mime)
+        conn = http.client.HTTPConnection("127.0.0.1", 18090, timeout=300)
+        started = False
+        try:
             headers = {
                 k: v
                 for k, v in self.headers.items()
@@ -82,6 +153,7 @@ class Local(http.server.BaseHTTPRequestHandler):
                 and self.command == "GET"
             )
             self.send_response(r.status)
+            started = True
             for k, v in r.getheaders():
                 if k.lower() in (
                     "content-type",
@@ -103,6 +175,9 @@ class Local(http.server.BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
+        except (OSError, http.client.HTTPException):
+            if not started:
+                self.send_error(502, "Local model offline")
         finally:
             conn.close()
 
