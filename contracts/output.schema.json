@@ -1,0 +1,1427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "韧性评估输出 v1 · 模拟",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "data_kind": {
+      "const": "synthetic"
+    },
+    "policy": {
+      "const": "trial-v1"
+    },
+    "flow": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "clock": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "trajectory": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "windows": {
+      "type": "object",
+      "properties": {
+        "hidden": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "disturbed": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "recovery": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rebuild": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "hidden",
+        "disturbed",
+        "recovery",
+        "rebuild"
+      ],
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "object",
+      "properties": {
+        "hidden": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "start_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "payload_bits": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "start_s",
+            "end_s",
+            "payload_bits"
+          ],
+          "additionalProperties": false
+        },
+        "methods": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "scores": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "required": [
+            "refs",
+            "scores"
+          ],
+          "additionalProperties": false
+        },
+        "monitor": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "detected": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "transmissions": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "refs",
+            "detected",
+            "transmissions"
+          ],
+          "additionalProperties": false
+        },
+        "events": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "attacks": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "defended": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "recovered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rebuilt": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "attacks",
+            "defended",
+            "recovered",
+            "rebuilt"
+          ],
+          "additionalProperties": false
+        },
+        "decline": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "start_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "before_bps": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end_bps": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "start_s",
+            "end_s",
+            "before_bps",
+            "end_bps"
+          ],
+          "additionalProperties": false
+        },
+        "disturbed": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "start_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "end_s": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "start_s",
+            "end_s"
+          ],
+          "additionalProperties": false
+        },
+        "stable": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "initial_bps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "restored_bps": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "initial_bps",
+            "restored_bps"
+          ],
+          "additionalProperties": false
+        },
+        "recovery": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "communications": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "switched": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "refs",
+            "communications",
+            "switched"
+          ],
+          "additionalProperties": false
+        },
+        "route": {
+          "type": "object",
+          "properties": {
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "start_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "active_s": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "refs",
+            "start_s",
+            "nodes",
+            "active_s"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "hidden",
+        "methods",
+        "monitor",
+        "events",
+        "decline",
+        "disturbed",
+        "stable",
+        "recovery",
+        "route"
+      ],
+      "additionalProperties": false
+    },
+    "algorithm": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 300
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dictionary_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 300
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "approved": {
+      "const": false
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "Te": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "s"
+            },
+            "formula": {
+              "const": "end_s - start_s"
+            },
+            "record": {
+              "const": "hidden"
+            },
+            "windows": {
+              "const": [
+                "hidden"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "Ce": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "0.2 × min(5, Σ scores)"
+            },
+            "record": {
+              "const": "methods"
+            },
+            "windows": {
+              "const": [
+                "hidden"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "re": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "bit/s"
+            },
+            "formula": {
+              "const": "payload_bits / Te"
+            },
+            "record": {
+              "const": "hidden"
+            },
+            "windows": {
+              "const": [
+                "hidden"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "Pe": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "detected / transmissions"
+            },
+            "record": {
+              "const": "monitor"
+            },
+            "windows": {
+              "const": [
+                "hidden"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "PD": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "defended / attacks"
+            },
+            "record": {
+              "const": "events"
+            },
+            "windows": {
+              "const": [
+                "disturbed"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "eta_d": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "bit/s²"
+            },
+            "formula": {
+              "const": "(before_bps - end_bps) / (end_s - start_s)"
+            },
+            "record": {
+              "const": "decline"
+            },
+            "windows": {
+              "const": [
+                "disturbed"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "TD": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "s"
+            },
+            "formula": {
+              "const": "end_s - start_s"
+            },
+            "record": {
+              "const": "disturbed"
+            },
+            "windows": {
+              "const": [
+                "disturbed"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "rho": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "restored_bps / initial_bps"
+            },
+            "record": {
+              "const": "stable"
+            },
+            "windows": {
+              "const": [
+                "recovery"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "Pc1": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "switched / communications"
+            },
+            "record": {
+              "const": "recovery"
+            },
+            "windows": {
+              "const": [
+                "recovery"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "Tcon": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "s"
+            },
+            "formula": {
+              "const": "max(active_s) - start_s"
+            },
+            "record": {
+              "const": "route"
+            },
+            "windows": {
+              "const": [
+                "rebuild"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        },
+        "Pc2": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "1"
+            },
+            "formula": {
+              "const": "rebuilt / (attacks - defended - recovered)"
+            },
+            "record": {
+              "const": "events"
+            },
+            "windows": {
+              "const": [
+                "disturbed",
+                "recovery",
+                "rebuild"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 300
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "normalized": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "clipped": {
+              "type": "boolean"
+            },
+            "review": {
+              "const": "structural_only"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "formula",
+            "record",
+            "windows",
+            "refs",
+            "normalized",
+            "clipped",
+            "review"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "Te",
+        "Ce",
+        "re",
+        "Pe",
+        "PD",
+        "eta_d",
+        "TD",
+        "rho",
+        "Pc1",
+        "Tcon",
+        "Pc2"
+      ],
+      "additionalProperties": false
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 300
+          },
+          "request": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 300
+          },
+          "review": {
+            "const": "simulation_only"
+          },
+          "weights": {
+            "type": "object",
+            "properties": {
+              "E": {
+                "type": "object",
+                "properties": {
+                  "Te": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Ce": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "re": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Pe": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "Te",
+                  "Ce",
+                  "re",
+                  "Pe"
+                ],
+                "additionalProperties": false
+              },
+              "D": {
+                "type": "object",
+                "properties": {
+                  "PD": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "eta_d": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "TD": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "PD",
+                  "eta_d",
+                  "TD"
+                ],
+                "additionalProperties": false
+              },
+              "C": {
+                "type": "object",
+                "properties": {
+                  "rho": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Pc1": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Tcon": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "Pc2": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "rho",
+                  "Pc1",
+                  "Tcon",
+                  "Pc2"
+                ],
+                "additionalProperties": false
+              },
+              "top": {
+                "type": "object",
+                "properties": {
+                  "E": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "D": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "C": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "E",
+                  "D",
+                  "C"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "E",
+              "D",
+              "C",
+              "top"
+            ],
+            "additionalProperties": false
+          },
+          "group_scores": {
+            "type": "object",
+            "properties": {
+              "E": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "D": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "C": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "E",
+              "D",
+              "C"
+            ],
+            "additionalProperties": false
+          },
+          "global_weights": {
+            "type": "object",
+            "properties": {
+              "Te": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Ce": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "re": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pe": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "PD": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "eta_d": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "TD": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "rho": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pc1": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Tcon": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pc2": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "Te",
+              "Ce",
+              "re",
+              "Pe",
+              "PD",
+              "eta_d",
+              "TD",
+              "rho",
+              "Pc1",
+              "Tcon",
+              "Pc2"
+            ],
+            "additionalProperties": false
+          },
+          "contributions": {
+            "type": "object",
+            "properties": {
+              "Te": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Ce": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "re": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pe": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "PD": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "eta_d": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "TD": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "rho": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pc1": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Tcon": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "Pc2": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "Te",
+              "Ce",
+              "re",
+              "Pe",
+              "PD",
+              "eta_d",
+              "TD",
+              "rho",
+              "Pc1",
+              "Tcon",
+              "Pc2"
+            ],
+            "additionalProperties": false
+          },
+          "R": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "id",
+          "request",
+          "review",
+          "weights",
+          "group_scores",
+          "global_weights",
+          "contributions",
+          "R"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "data_kind",
+    "policy",
+    "flow",
+    "clock",
+    "trajectory",
+    "windows",
+    "records",
+    "algorithm",
+    "input_sha256",
+    "policy_sha256",
+    "dictionary_sha256",
+    "assumptions",
+    "approved",
+    "metrics",
+    "runs"
+  ],
+  "additionalProperties": false
+}

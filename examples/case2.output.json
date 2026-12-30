@@ -1,0 +1,493 @@
+{
+  "schema_version": "1.0",
+  "case_id": "synthetic-T1-001",
+  "data_kind": "synthetic",
+  "policy": "trial-v1",
+  "flow": "T1",
+  "clock": "relative-seconds-run01",
+  "trajectory": "Y-01",
+  "windows": {
+    "hidden": [
+      10,
+      20
+    ],
+    "disturbed": [
+      20,
+      30
+    ],
+    "recovery": [
+      30,
+      40
+    ],
+    "rebuild": [
+      40,
+      50
+    ]
+  },
+  "records": {
+    "hidden": {
+      "refs": [
+        "TX-01",
+        "QUEUE-01"
+      ],
+      "start_s": 10,
+      "end_s": 10.4,
+      "payload_bits": 8000
+    },
+    "methods": {
+      "refs": [
+        "MODE-01"
+      ],
+      "scores": {
+        "m1": 1,
+        "m2": 1,
+        "m3": 1,
+        "m4": 0.75,
+        "m5": 0.25
+      }
+    },
+    "monitor": {
+      "refs": [
+        "MON-01"
+      ],
+      "detected": 4,
+      "transmissions": 20
+    },
+    "events": {
+      "refs": [
+        "JAM-01",
+        "REC-01"
+      ],
+      "attacks": 20,
+      "defended": 16,
+      "recovered": 2,
+      "rebuilt": 1
+    },
+    "decline": {
+      "refs": [
+        "Y-01:20-",
+        "Y-01:30",
+        "JAM-01"
+      ],
+      "start_s": 20,
+      "end_s": 30,
+      "before_bps": 1000000,
+      "end_bps": 600000
+    },
+    "disturbed": {
+      "refs": [
+        "TX-02",
+        "QUEUE-02"
+      ],
+      "start_s": 21,
+      "end_s": 21.6
+    },
+    "stable": {
+      "refs": [
+        "Y-01:init",
+        "Y-01:stable"
+      ],
+      "initial_bps": 1000000,
+      "restored_bps": 900000
+    },
+    "recovery": {
+      "refs": [
+        "NET-01"
+      ],
+      "communications": 20,
+      "switched": 2
+    },
+    "route": {
+      "refs": [
+        "ROUTE-01"
+      ],
+      "start_s": 41,
+      "nodes": [
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "active_s": {
+        "n1": 41.6,
+        "n2": 43,
+        "n3": 42.5
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "baseline",
+      "request": "案例二基准",
+      "review": "simulation_only",
+      "weights": {
+        "E": {
+          "Te": 0.25,
+          "Ce": 0.25,
+          "re": 0.25,
+          "Pe": 0.25
+        },
+        "D": {
+          "PD": 0.4,
+          "eta_d": 0.3,
+          "TD": 0.3
+        },
+        "C": {
+          "rho": 0.3,
+          "Pc1": 0.25,
+          "Tcon": 0.25,
+          "Pc2": 0.2
+        },
+        "top": {
+          "E": 0.3,
+          "D": 0.4,
+          "C": 0.3
+        }
+      },
+      "group_scores": {
+        "E": 0.8,
+        "D": 0.71,
+        "C": 0.595
+      },
+      "global_weights": {
+        "Te": 0.075,
+        "Ce": 0.075,
+        "re": 0.075,
+        "Pe": 0.075,
+        "PD": 0.16,
+        "eta_d": 0.12,
+        "TD": 0.12,
+        "rho": 0.09,
+        "Pc1": 0.075,
+        "Tcon": 0.075,
+        "Pc2": 0.06
+      },
+      "contributions": {
+        "Te": 0.06,
+        "Ce": 0.06,
+        "re": 0.06,
+        "Pe": 0.06,
+        "PD": 0.128,
+        "eta_d": 0.072,
+        "TD": 0.084,
+        "rho": 0.081,
+        "Pc1": 0.0075,
+        "Tcon": 0.06,
+        "Pc2": 0.03
+      },
+      "R": 0.7025
+    },
+    {
+      "id": "focus",
+      "request": "模拟侧重抗扰，优先 PD 和 TD",
+      "review": "simulation_only",
+      "weights": {
+        "E": {
+          "Te": 0.25,
+          "Ce": 0.25,
+          "re": 0.25,
+          "Pe": 0.25
+        },
+        "D": {
+          "PD": 0.5,
+          "eta_d": 0.1,
+          "TD": 0.4
+        },
+        "C": {
+          "rho": 0.3,
+          "Pc1": 0.25,
+          "Tcon": 0.25,
+          "Pc2": 0.2
+        },
+        "top": {
+          "E": 0.2,
+          "D": 0.6,
+          "C": 0.2
+        }
+      },
+      "group_scores": {
+        "E": 0.8,
+        "D": 0.74,
+        "C": 0.595
+      },
+      "global_weights": {
+        "Te": 0.05,
+        "Ce": 0.05,
+        "re": 0.05,
+        "Pe": 0.05,
+        "PD": 0.3,
+        "eta_d": 0.06,
+        "TD": 0.24,
+        "rho": 0.06,
+        "Pc1": 0.05,
+        "Tcon": 0.05,
+        "Pc2": 0.04
+      },
+      "contributions": {
+        "Te": 0.04,
+        "Ce": 0.04,
+        "re": 0.04,
+        "Pe": 0.04,
+        "PD": 0.24,
+        "eta_d": 0.036,
+        "TD": 0.168,
+        "rho": 0.054,
+        "Pc1": 0.005,
+        "Tcon": 0.04,
+        "Pc2": 0.02
+      },
+      "R": 0.723
+    },
+    {
+      "id": "feedback",
+      "request": "模拟反馈，侧重重构速度 Tcon",
+      "review": "simulation_only",
+      "weights": {
+        "E": {
+          "Te": 0.25,
+          "Ce": 0.25,
+          "re": 0.25,
+          "Pe": 0.25
+        },
+        "D": {
+          "PD": 0.5,
+          "eta_d": 0.1,
+          "TD": 0.4
+        },
+        "C": {
+          "rho": 0.2,
+          "Pc1": 0.2,
+          "Tcon": 0.45,
+          "Pc2": 0.15
+        },
+        "top": {
+          "E": 0.2,
+          "D": 0.3,
+          "C": 0.5
+        }
+      },
+      "group_scores": {
+        "E": 0.8,
+        "D": 0.74,
+        "C": 0.635
+      },
+      "global_weights": {
+        "Te": 0.05,
+        "Ce": 0.05,
+        "re": 0.05,
+        "Pe": 0.05,
+        "PD": 0.15,
+        "eta_d": 0.03,
+        "TD": 0.12,
+        "rho": 0.1,
+        "Pc1": 0.1,
+        "Tcon": 0.225,
+        "Pc2": 0.075
+      },
+      "contributions": {
+        "Te": 0.04,
+        "Ce": 0.04,
+        "re": 0.04,
+        "Pe": 0.04,
+        "PD": 0.12,
+        "eta_d": 0.018,
+        "TD": 0.084,
+        "rho": 0.09,
+        "Pc1": 0.01,
+        "Tcon": 0.18,
+        "Pc2": 0.0375
+      },
+      "R": 0.6995
+    }
+  ],
+  "algorithm": "0.2.0",
+  "input_sha256": "55f69142dac27524976595e0f938a7b3bc61d2e4d3a967787a336499c2aa5f2d",
+  "dictionary_sha256": "1852217c6828e725dee6582597a1840850b748bf9b0f9d20e187926b991009f5",
+  "policy_sha256": "31c827ac161d534976bf280d014eae4aca0c056d347891233acbdba9a59cea11",
+  "approved": false,
+  "assumptions": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07"
+  ],
+  "metrics": {
+    "Te": {
+      "value": 0.4,
+      "unit": "s",
+      "formula": "end_s - start_s",
+      "record": "hidden",
+      "windows": [
+        "hidden"
+      ],
+      "refs": [
+        "TX-01",
+        "QUEUE-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "Ce": {
+      "value": 0.8,
+      "unit": "1",
+      "formula": "0.2 × min(5, Σ scores)",
+      "record": "methods",
+      "windows": [
+        "hidden"
+      ],
+      "refs": [
+        "MODE-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "re": {
+      "value": 20000.0,
+      "unit": "bit/s",
+      "formula": "payload_bits / Te",
+      "record": "hidden",
+      "windows": [
+        "hidden"
+      ],
+      "refs": [
+        "TX-01",
+        "QUEUE-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "Pe": {
+      "value": 0.2,
+      "unit": "1",
+      "formula": "detected / transmissions",
+      "record": "monitor",
+      "windows": [
+        "hidden"
+      ],
+      "refs": [
+        "MON-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "PD": {
+      "value": 0.8,
+      "unit": "1",
+      "formula": "defended / attacks",
+      "record": "events",
+      "windows": [
+        "disturbed"
+      ],
+      "refs": [
+        "JAM-01",
+        "REC-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "eta_d": {
+      "value": 40000.0,
+      "unit": "bit/s²",
+      "formula": "(before_bps - end_bps) / (end_s - start_s)",
+      "record": "decline",
+      "windows": [
+        "disturbed"
+      ],
+      "refs": [
+        "Y-01:20-",
+        "Y-01:30",
+        "JAM-01"
+      ],
+      "normalized": 0.6,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "TD": {
+      "value": 0.6,
+      "unit": "s",
+      "formula": "end_s - start_s",
+      "record": "disturbed",
+      "windows": [
+        "disturbed"
+      ],
+      "refs": [
+        "TX-02",
+        "QUEUE-02"
+      ],
+      "normalized": 0.7,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "rho": {
+      "value": 0.9,
+      "unit": "1",
+      "formula": "restored_bps / initial_bps",
+      "record": "stable",
+      "windows": [
+        "recovery"
+      ],
+      "refs": [
+        "Y-01:init",
+        "Y-01:stable"
+      ],
+      "normalized": 0.9,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "Pc1": {
+      "value": 0.1,
+      "unit": "1",
+      "formula": "switched / communications",
+      "record": "recovery",
+      "windows": [
+        "recovery"
+      ],
+      "refs": [
+        "NET-01"
+      ],
+      "normalized": 0.1,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "Tcon": {
+      "value": 2.0,
+      "unit": "s",
+      "formula": "max(active_s) - start_s",
+      "record": "route",
+      "windows": [
+        "rebuild"
+      ],
+      "refs": [
+        "ROUTE-01"
+      ],
+      "normalized": 0.8,
+      "clipped": false,
+      "review": "structural_only"
+    },
+    "Pc2": {
+      "value": 0.5,
+      "unit": "1",
+      "formula": "rebuilt / (attacks - defended - recovered)",
+      "record": "events",
+      "windows": [
+        "disturbed",
+        "recovery",
+        "rebuild"
+      ],
+      "refs": [
+        "JAM-01",
+        "REC-01"
+      ],
+      "normalized": 0.5,
+      "clipped": false,
+      "review": "structural_only"
+    }
+  }
+}

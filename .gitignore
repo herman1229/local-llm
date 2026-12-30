@@ -37,3 +37,9 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Source materials remain local
+/项目相关技术文档/
+/111.rar
+/12.24第一次会议记录.txt
+/docs/ROADMAP.md

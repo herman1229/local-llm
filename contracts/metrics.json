@@ -1,0 +1,123 @@
+{
+  "Te": {
+    "group": "E",
+    "name": "传输时延",
+    "symbol": "Te",
+    "unit": "s",
+    "direction": "min",
+    "record": "hidden",
+    "formula": "end_s - start_s",
+    "source": "A(5)；D 表1",
+    "note": "隐蔽报文完成时刻减开始时刻。取完整单次事务，和正常模式同业务作对照，用链路与队列表核对排队、传播、处理和重传时间。"
+  },
+  "Ce": {
+    "group": "E",
+    "name": "网络隐蔽性",
+    "symbol": "Ce",
+    "unit": "1",
+    "direction": "max",
+    "record": "methods",
+    "formula": "0.2 × min(5, Σ scores)",
+    "source": "A(5)；D 表1",
+    "note": "只累计已启用手段的逐项评分，每项在 0 至 1 之间，累计最多 5 分。逐项打分依据仍须确认。"
+  },
+  "re": {
+    "group": "E",
+    "name": "隐蔽传输速率",
+    "symbol": "re",
+    "unit": "bit/s",
+    "direction": "max",
+    "record": "hidden",
+    "formula": "payload_bits / Te",
+    "source": "A(5)；D 表1",
+    "note": "同一隐蔽报文正确接收的净荷比特数除以该事务传输时延。排除重传重复比特和协议开销。Te 必须大于零。"
+  },
+  "Pe": {
+    "group": "E",
+    "name": "被检测率",
+    "symbol": "Pe",
+    "unit": "1",
+    "direction": "min",
+    "record": "monitor",
+    "formula": "detected / transmissions",
+    "source": "A(5)；D 表1",
+    "note": "按同一检验的被检测通信次数 Ne 除以总通信次数 Nall。网络级一次事务任一段命中只计一次，链路统计另列。Gnet、经验 CVaR 用于约束检验，不能代替实测被检测率。"
+  },
+  "PD": {
+    "group": "D",
+    "name": "有效通信概率",
+    "symbol": "PD",
+    "unit": "1",
+    "direction": "max",
+    "record": "events",
+    "formula": "defended / attacks",
+    "source": "A(5)；D 表1",
+    "note": "防御成功事件总数 ΣERN 除以受扰事件总数 ΣEN。按业务能否保持要求判定，不用成功包占比，也不平均各时段概率。"
+  },
+  "eta_d": {
+    "group": "D",
+    "name": "网络性能衰减率",
+    "symbol": "ηd",
+    "unit": "bit/s²",
+    "direction": "min",
+    "record": "decline",
+    "formula": "(before_bps - end_bps) / (end_s - start_s)",
+    "source": "A 表1、(5)；D 表1",
+    "note": "Ymax 取攻击开始前瞬间 Y(tb−)，Ymin 取结束时 Y(te)，两者之差除以持续秒数。不能在窗口内寻找极值。"
+  },
+  "TD": {
+    "group": "D",
+    "name": "网络在干扰下的传输时延",
+    "symbol": "TD",
+    "unit": "s",
+    "direction": "min",
+    "record": "disturbed",
+    "formula": "end_s - start_s",
+    "source": "A(5)；D 表1",
+    "note": "干扰下传输时延取受扰段一笔完整业务的完成与开始时间差，核对受扰链路、队列与重传记录。"
+  },
+  "rho": {
+    "group": "C",
+    "name": "有效性恢复率",
+    "symbol": "ρ",
+    "unit": "1",
+    "direction": "max",
+    "record": "stable",
+    "formula": "restored_bps / initial_bps",
+    "source": "A(5)；D 表1",
+    "note": "恢复稳定性能 Yr 除以初始稳定性能 Yd，保持负载与采样口径一致。原始比值允许超过 1，不是恢复耗时。"
+  },
+  "Pc1": {
+    "group": "C",
+    "name": "恢复成功率",
+    "symbol": "Pc1",
+    "unit": "1",
+    "direction": "max",
+    "record": "recovery",
+    "formula": "switched / communications",
+    "source": "A(5)；D 表1",
+    "note": "恢复成功通信次数 Nvc 除以网络通信总次数 Nc,all。按通信事件统计，另核对节点对恢复结果，分母并非受扰次数或需重构次数。"
+  },
+  "Tcon": {
+    "group": "C",
+    "name": "重构时间",
+    "symbol": "Tcon",
+    "unit": "s",
+    "direction": "min",
+    "record": "route",
+    "formula": "max(active_s) - start_s",
+    "source": "A(5)；D 表1",
+    "note": "从重构启动 TC1 到新路由全部节点配置生效。TC2 取最晚的节点生效时刻，不取首个成功包时刻。缺节点须复核。"
+  },
+  "Pc2": {
+    "group": "C",
+    "name": "重构成功率",
+    "symbol": "Pc2",
+    "unit": "1",
+    "direction": "max",
+    "record": "events",
+    "formula": "rebuilt / (attacks - defended - recovered)",
+    "source": "A(5)；D 表1",
+    "note": "成功重构总数 ΣCon 除以需重构总数 Σ(EN−ERN−Rec)。同一批事件中剔除防御成功和直接恢复成功，避免重复计数。"
+  }
+}
