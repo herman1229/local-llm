@@ -1,4 +1,4 @@
-# 网络在干扰下的传输时延（TD / TD）
+# 网络在干扰下的传输时延（TD）
 来源：A(5)；D 表1
 抗扰性，受扰段，单位 s，越小越好。
 输入 records.disturbed，字段 start_s, end_s。

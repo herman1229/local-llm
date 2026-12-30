@@ -1,4 +1,4 @@
-# 传输时延（Te / Te）
+# 传输时延（Te）
 来源：A(5)；D 表1
 隐蔽性，隐蔽模式段，单位 s，越小越好。
 输入 records.hidden，字段 start_s, end_s, payload_bits。

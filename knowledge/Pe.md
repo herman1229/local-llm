@@ -1,4 +1,4 @@
-# 被检测率（Pe / Pe）
+# 被检测率（Pe）
 来源：A(5)；D 表1
 隐蔽性，隐蔽模式段，单位 1，越小越好。
 输入 records.monitor，字段 detected, transmissions。

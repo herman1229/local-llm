@@ -1,4 +1,4 @@
-# 隐蔽传输速率（re / re）
+# 隐蔽传输速率（re）
 来源：A(5)；D 表1
 隐蔽性，隐蔽模式段，单位 bit/s，越大越好。
 输入 records.hidden，字段 start_s, end_s, payload_bits。

@@ -1,4 +1,4 @@
-# 有效通信概率（PD / PD）
+# 有效通信概率（PD）
 来源：A(5)；D 表1
 抗扰性，受扰段，单位 1，越大越好。
 输入 records.events，字段 attacks, defended, recovered, rebuilt。

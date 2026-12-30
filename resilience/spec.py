@@ -150,7 +150,8 @@ def artifacts():
         rows.append(
             f'|{k}|[{title}](../knowledge/{k}.md)|{g}|{d}|{m["unit"]}|{win}|{r}|{m["formula"]}|'
         )
-        card = f"""# {title}（{m['symbol']} / {k}）
+        label = k if k == m["symbol"] else f"{m['symbol']} / {k}"
+        card = f"""# {title}（{label}）
 来源：{m['source']}
 {g}，{win}，单位 {m['unit']}，{'越大越好' if d=='↑' else '越小越好'}。
 输入 records.{r}，字段 {', '.join(fields[r])}。

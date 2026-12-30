@@ -1,4 +1,4 @@
-# 重构时间（Tcon / Tcon）
+# 重构时间（Tcon）
 来源：A(5)；D 表1
 自愈性，退出重构段，单位 s，越小越好。
 输入 records.route，字段 start_s, nodes, active_s。
