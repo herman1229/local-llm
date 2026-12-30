@@ -1,0 +1,58 @@
+#kb { flex-direction:row; position:relative }
+#conversation { display:flex; flex-direction:column; flex:1; min-width:0 }
+#sessions,.directory { display:flex; flex-direction:column; background:var(--paper); padding:18px 14px; width:256px; border-right:1px solid var(--line) }
+#recents,#catalog { overflow:auto; flex:1; min-height:0 }
+.primary { border-radius:10px; padding:10px 17px; background:var(--button); color:white; font-size:14px; font-weight:600; white-space:nowrap }
+.primary:hover { filter:brightness(1.12) }
+.rail-title { margin:20px 9px 9px; color:var(--muted); font-size:13px }
+.recent,.item { border-radius:10px; display:flex; align-items:center; padding:10px; gap:6px; margin-bottom:4px; text-align:left }
+.open { flex:1; min-width:0; text-align:left }
+.open span,.item span,.item small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+time { display:block; margin-top:3px; color:var(--muted); font-size:12px }
+.edit { width:25px; color:var(--muted); font-size:19px }
+.recent:hover,.item:hover { background:var(--bg) }
+.recent.current,.item.current { background:var(--tint); color:var(--accent) }
+.mobilebar { display:none }
+.audit { margin-bottom:10px; font-size:12px; color:var(--muted) }
+.audit summary { justify-content:flex-start; padding:0; font-size:13px; color:var(--accent) }
+.audit div { padding:4px 0 }
+.reply .analysis { margin-top:6px; font-size:17px; line-height:1.8 }
+.sub { margin:14px 0 6px; border-top:1px solid var(--line); padding-top:12px }
+.reply .sub ~ p { font-size:14px; color:var(--muted) }
+#library { width:min(1160px,94%); margin:auto; padding:24px 0; gap:12px }
+.libhead,.buttons,.mobilebar { align-items:center; justify-content:space-between }
+.libhead,.buttons { display:flex; gap:12px }
+#library h1,#stats,#preview h2 { margin:0 }
+#stats,.hint { color:var(--muted); font-size:14px }
+.grid { display:grid; grid-template-columns: minmax(240px,32%) 1fr; flex:1; min-height:0; background:var(--paper); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+.directory { width:auto; min-height:0; min-width:0 }
+#filter { padding:10px; font-size:14px; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:9px; width:100% }
+.item { width:100%; display:block; font-size:14px }
+.item small { margin-top:3px }
+#preview { padding:26px; overflow:auto; min-width:0; overflow-wrap:anywhere }
+#preview h2 { padding-top:6px; font-size:21px }
+#feedback,#notice { background:var(--tint); color:var(--accent); border-radius:9px; padding:8px 12px; font-size:14px }
+.card-text { font-size:15px; margin:10px 0 20px; padding:16px; background:var(--bg); border-radius:10px; border:1px solid var(--line) }
+.buttons { justify-content:flex-start; margin:20px 0 }
+.remove,.cancel { padding:8px 13px; border:1px solid var(--line); border-radius:9px }
+.remove { color:var(--warn) }
+@media (max-width:880px) {
+  #sessions { display:none; position:absolute; left:0; top:44px; bottom:0; z-index:2; box-shadow:var(--shadow) }
+  #sessions.shown { display:flex }
+  .mobilebar { display:flex; color:var(--accent); padding:9px 15px; background:var(--paper); border-bottom:1px solid var(--line) }
+  .brand,.model { display:none }
+  header { grid-template-columns:1fr; justify-items:center; padding:8px }
+}
+@media (max-width:650px) {
+  nav button { padding:7px 9px; font-size:13px }
+  nav button svg { display:none }
+  #library { padding:12px 0; gap:7px }
+  .grid { grid-template-columns:1fr; grid-template-rows: 34% 1fr }
+  #preview,.directory { padding:10px }
+  .directory { border-right:none; border-bottom:1px solid var(--line) }
+  #library h1 { font-size:20px }
+  #stats,.hint { font-size:12px }
+  .primary { padding:9px 12px }
+  .rail-title { margin:7px }
+  .item { padding:6px }
+}

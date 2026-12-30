@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>韧性通信 · 本地助手</title>
   <link rel="stylesheet" href="/zh/app.css">
+  <link rel="stylesheet" href="/zh/workspace.css">
   <script defer src="/zh/app.js"></script>
+  <script defer src="/zh/workspace.js"></script>
 </head>
 <body>
   <header>
@@ -22,19 +24,32 @@
         <svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
         知识库问答
       </button>
+      <button id="manage" aria-pressed="false" aria-controls="library">
+        <svg viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3zM7 12h10M7 16h7"/></svg>
+        知识库管理
+      </button>
     </nav>
     <span class="model">本地 · Qwen3.5-4B</span>
   </header>
 
   <iframe id="chat" src="/?native=1" title="普通对话"></iframe>
   <main id="kb" hidden>
+    <aside id="sessions">
+      <button id="new" class="primary">＋ 新建对话</button>
+      <div class="rail-title">历史会话</div>
+      <div id="recents"></div>
+      <small>会话只保存在本机</small>
+    </aside>
+    <div id="conversation">
+    <div class="mobilebar"><button id="toggle">☰ 历史会话</button><button id="another">＋ 新建</button></div>
+    <div id="notice" role="status" hidden></div>
     <div id="scroll">
       <section id="intro">
         <div class="emblem">
           <svg viewBox="0 0 32 32"><path d="m16 3 13 7-13 7-13-7 13-7ZM3 16l13 7 13-7M3 22l13 7 13-7"/></svg>
         </div>
         <h1>韧性评估知识库</h1>
-        <p>查指标定义、核对测试要求，或查看模拟评估结果。回答下方可展开引用原文。</p>
+        <p>可以接着上一轮追问。模型结合检索证据分析，引用原文可展开核对。</p>
         <div class="examples">
           <button><span>指标对比</span>Pc1 和 Pc2 的分母有什么区别？</button>
           <button><span>测试要求</span>案例六需要重复几次？</button>
@@ -46,17 +61,34 @@
 
     <footer>
       <form id="ask">
-        <textarea rows="2" id="question" aria-label="知识库问题" maxlength="240" placeholder="输入完整问题，例如“重构时间以哪个时刻为准？”"></textarea>
+        <textarea rows="2" id="question" aria-label="知识库问题" maxlength="240" placeholder="询问指标、案例或上传资料，也可以继续追问…"></textarea>
         <div class="actions">
-          <button type="button" id="clear" disabled>清空记录</button>
+          <button type="button" id="clear" disabled>删除本会话</button>
           <span id="length">0 / 240</span>
           <button type="submit" disabled id="send">发送
             <svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
           </button>
         </div>
       </form>
-      <small>每次独立检索 · 刷新后清空知识库记录 · 结果请对照原文复核</small>
+      <small>本机自动保存 · 每轮重新检索 · 模型分析请对照原文复核</small>
     </footer>
+    </div>
+  </main>
+  <main id="library" hidden>
+    <div class="libhead">
+      <div><h1>知识库管理</h1><p id="stats"></p></div>
+      <input type="file" id="upload" accept=".md,.txt,.pdf,.docx" hidden>
+      <button class="primary" id="choose">＋ 上传资料</button>
+    </div>
+    <div class="hint">支持 MD、TXT、DOCX 和文字 PDF，单文件不超过 5 MB。预览确认后才加入检索。</div>
+    <div id="feedback" role="status" hidden></div>
+    <div class="grid">
+      <section class="directory">
+        <input id="filter" type="search" placeholder="搜索标题、来源或正文" aria-label="搜索知识库">
+        <div id="catalog"></div>
+      </section>
+      <section id="preview" aria-label="内容预览"></section>
+    </div>
   </main>
 </body>
 </html>
