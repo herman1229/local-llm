@@ -1,6 +1,10 @@
 # 韧性通信本地大模型实验
 
-在 Windows 上用 llama.cpp 运行 Qwen3.5-4B，将中文需求转换为可校验的通信配置，也可以通过浏览器与模型自由对话。项目只做本地推理，演示规则不连接通信设备。
+在 Windows 上使用 llama.cpp 和 Qwen3.5-4B 完成本地知识问答、通信配置和网页聊天。韧性评估程序独立计算 11 项指标和三性得分。当前使用合成数据，不连接设备。
+
+**v0.2.0 本地研究版**　[11 项指标](contracts/README.md) · [JSON 与手算步骤](docs/evaluation.md) · [待师兄确认的假设](docs/assumptions.md) · [知识库](knowledge/README.md) · [RAG 安装、调研与实测](docs/rag.md)
+
+已有本版和运行环境时，双击 **韧性知识问答.cmd** 可问“Pc1 和 Pc2 的分母有什么区别？”或“样例第三轮综合分是多少？”。只想核对示例时运行 `python -X utf8 examples/recheck.py`，不需要下载模型或安装第三方库。
 
 **首次使用**　[克隆并安装](#克隆并安装) · [运行示例](#运行示例) · [权重与离线部署](#权重与离线部署) · [实验复现](#实验复现) · [更新日志](CHANGELOG.md)
 
@@ -8,6 +12,8 @@
 
 | 入口 | 用途 | 本机端口 |
 | --- | --- | --- |
+| 韧性知识问答.cmd | 检索本地知识、引用原文、读取程序复算的模拟分数 | 18092 |
+| python -m resilience.evaluate | 校验评估输入、逐项计算和多轮赋权，见[样例输入](examples/case2.input.json)与[结果](examples/case2.output.json) | 无 |
 | 通信配置.cmd | 单轮输入、JSON Schema 约束、带宽与目标校验、异常转人工复核 | 18089 |
 | 网页聊天（中文版）.cmd | 多轮聊天，翻译主要配置项与帮助文字，自动启动或复用本地后端 | 18091 和 18090 |
 | 网页聊天.cmd | llama.cpp 自带的 Llama Chat 原版页面 | 18090 |
@@ -17,7 +23,9 @@
 
 ## 克隆并安装
 
-准备 Windows x64、Git、64 位 Python 3.11 或更高版本、系统自带的 curl.exe 和可用的 NVIDIA 显卡驱动。本项目固定使用 CUDA 13.5 版运行库。脚本只用 Python 标准库，无需 pip 安装依赖或另装 Ollama。建议预留 6 GB 磁盘空间。
+准备 Windows x64、Git、64 位 Python 3.11–3.13、系统自带的 curl.exe 和可用的 NVIDIA 显卡驱动。本项目固定使用 CUDA 13.5 版运行库。基础演示只用 Python 标准库。建议预留 6 GB 磁盘空间。评估和 RAG 的附加依赖见[安装步骤](docs/rag.md)。
+
+下方公开仓库命令用于基础版。研究分支含内部资料摘编，目前仅保存在本地。使用研究版需取得含 `v0.2.0` 的副本。
 
 实测环境为 Windows 11、Python 3.13.5、RTX 5060 Laptop 8 GB、驱动 616.56、16 GiB 内存。其他显卡和驱动组合需要实测。脚本默认监测第 0 张 NVIDIA 显卡。
 
@@ -115,10 +123,10 @@ python -X utf8 memory_test.py
 
 ## 开发与版本管理
 
-无需显卡、权重或网络即可运行离线测试。测试用模拟回答验证校验逻辑，不衡量模型能力。
+安装 jsonschema 后，默认测试可离线执行，跳过 BGE 与 Qwen 集成测试。[全量测试](docs/rag.md)需先在本机部署两种模型。
 
 ```powershell
-python -X utf8 -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
 ```
 
 主分支为 `main`。在新分支上开发并通过 Pull Request 合并。提交按 `feat:`、`fix:`、`docs:`、`test:` 等用途划分。发布版本使用 `vMAJOR.MINOR.PATCH` 附注标签，合并前更新 [CHANGELOG.md](CHANGELOG.md) 的未发布部分。

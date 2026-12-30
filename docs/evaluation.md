@@ -1,10 +1,12 @@
 # 案例二复算说明 · 接口 1.0
 
-本例用合成的 T1 汇总量验证算法，保留来源编号方便对表。不是案例一的现场实测，也没有模拟全部采集流程。只需 Python 和 jsonschema，不需要显卡、模型或原始 Word。
+本例用合成的 T1 汇总量验证算法，保留来源编号方便对表。尚未接入现场设备或模拟完整采集流程。先运行下面第一条命令即可用标准库 Decimal 独立核对随附结果。后续命令用主程序重新计算，再让独立脚本检查新的输出。两条计算路径都不需要显卡、模型或原始 Word。
 
 ```powershell
+python -X utf8 examples/recheck.py
 python -m pip install jsonschema==4.23.0
 python -X utf8 -m resilience.evaluate examples/case2.input.json -o results/replay.json
+python -X utf8 examples/recheck.py results/replay.json
 python -X utf8 -m unittest discover -s tests -p test_evaluation.py -v
 ```
 
