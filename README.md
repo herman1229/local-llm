@@ -27,7 +27,7 @@
 
 准备 Windows x64、Git、64 位 Python 3.11–3.13、系统自带的 curl.exe 和可用的 NVIDIA 显卡驱动。本项目固定使用 CUDA 13.5 版运行库。基础演示只用 Python 标准库。建议预留 6 GB 磁盘空间。评估和 RAG 的附加依赖见[安装步骤](docs/rag.md)。
 
-下方公开仓库命令用于基础版。研究分支含内部资料摘编，目前仅保存在本地。使用包含管理界面的网页需取得含 `v0.4.0` 的副本。
+下方命令默认克隆 `main`。可在 [GitHub Tags](https://github.com/herman1229/local-llm/tags) 查看历史版本。若要复现中文版缓存修复版本，进入仓库后执行 `git switch --detach v0.4.1`。模型权重和本机会话数据库不随仓库分发。
 
 实测环境为 Windows 11、Python 3.13.5、RTX 5060 Laptop 8 GB、驱动 616.56、16 GiB 内存。其他显卡和驱动组合需要实测。脚本默认监测第 0 张 NVIDIA 显卡。
 

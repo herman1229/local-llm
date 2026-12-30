@@ -27,7 +27,7 @@
 
 ## 在另一台 Windows 机器复现
 
-先取得包含本版的工作树，单独克隆远端旧版无法得到本地分支内容。在仓库根目录用 64 位 Python 3.11–3.13（本机 3.13.5）。安装步骤需要联网。
+按 [README](../README.md#克隆并安装) 克隆项目，使用 `main` 或 [v0.4.1](https://github.com/herman1229/local-llm/tree/v0.4.1)。在仓库根目录用 64 位 Python 3.11–3.13（本机 3.13.5）。安装步骤需要联网。
 
 ```powershell
 python -m venv .venv
