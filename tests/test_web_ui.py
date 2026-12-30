@@ -1,6 +1,9 @@
 """Optional end-to-end test with an isolated Chrome profile and the local GGUF."""
 
 import os
+import tempfile
+from pathlib import Path
+from resilience.web import resources
 import unittest
 from unittest.mock import patch
 
@@ -44,14 +47,15 @@ class BrowserTest(unittest.TestCase):
                         page.locator(".examples button").first.click()
                         page.locator("#normal").click()
                         expect(editor).to_contain_text("这是普通对话草稿")
-                    payload = answer.value.json()
+                    payload = answer.value.json()["result"]
+                    self.assertTrue(payload["analysis"])
                     page.locator("#knowledge").click()
                     self.assertEqual(payload.get("status"), "draft", payload)
                     self.assertTrue({"Pc1", "Pc2"} <= {c["id"] for c in payload["citations"]})
                     page.set_viewport_size({"width": 1240, "height": 1000})
                     for i, c in enumerate(payload["citations"]):
                         page.get_by_role("button", name=f"查看引用 {i+1}").first.click()
-                        panel = page.locator("details").nth(i)
+                        panel = page.locator(".sources details").nth(i)
                         quote = panel.locator("pre")
                         expect(quote).to_be_visible()
                         self.assertEqual(
@@ -68,7 +72,7 @@ class BrowserTest(unittest.TestCase):
                     expect(frame.locator("body")).to_contain_text("测试通过")
                     page.locator("#knowledge").click()
                     expect(question).to_have_value("知识库草稿")
-                    expect(page.locator("details").first.locator("pre")).to_be_visible()
+                    expect(page.locator(".sources details").first.locator("pre")).to_be_visible()
                     question.fill("案例六需要重复几次？")
                     question.press("Enter")
                     expect(page.locator("article").last).to_contain_text("3 次", timeout=30000)
@@ -79,7 +83,9 @@ class BrowserTest(unittest.TestCase):
                     question.fill("网络通信费用多少")
                     page.locator("#send").click()
                     expect(page.locator("article").last).to_contain_text("资料不足")
-                    expect(page.locator("article").last.locator("details")).to_have_count(0)
+                    expect(page.locator("article").last.locator(".sources details")).to_have_count(
+                        0
+                    )
                     page.set_viewport_size({"width": 390, "height": 820})
                     self.assertTrue(
                         page.evaluate(
@@ -102,9 +108,77 @@ class BrowserTest(unittest.TestCase):
                     expect(question).to_have_value("<img src=x onerror=alert(1)>")
                     page.locator("#normal").click()
                     expect(editor).to_contain_text("这是普通对话草稿")
+                    page.unroute("**/zh/ask")
+                    page.set_viewport_size({"width": 1300, "height": 900})
+                    page.locator("#knowledge").click()
+
+                    def submit(text):
+                        question.fill(text)
+                        with page.expect_response("**/zh/ask", timeout=45000) as resp:
+                            question.press("Enter")
+                        data = resp.value.json()
+                        self.assertIn("result", data)
+                        return data["result"]
+
+                    submit("Pc1 和 Pc2 的分母有什么区别？")
+                    page.reload()
+                    expect(page.locator(".sources")).to_have_count(1)
+                    follow = submit("后者的分母是什么？")
+                    self.assertEqual(follow["trace"]["parent"], 1)
+                    self.assertIn("Pc2", follow["trace"]["query"])
+                    self.assertIn("需重构", follow["answer"])
+                    page.locator(".audit summary").last.click()
+                    page.screenshot(path=out / "follow-up.png")
+                    page.locator("#manage").click()
+                    expect(page.locator("#stats")).to_contain_text("23 条")
+                    page.locator("#upload").set_input_files(
+                        dict(
+                            name="观察记录.md",
+                            mimeType="text/markdown",
+                            buffer="紫杉项目的验收会议安排在松涛厅，负责人为林老师。".encode(),
+                        )
+                    )
+                    expect(page.locator("#preview")).to_contain_text("尚未入库")
+                    page.screenshot(path=out / "preview.png")
+                    page.get_by_text("确认入库", exact=True).click()
+                    expect(page.locator("#feedback")).to_contain_text("已加入", timeout=30000)
+                    page.screenshot(path=out / "library.png")
+                    page.locator("#knowledge").click()
+                    page.locator("#new").click()
+                    imported = submit("紫杉项目的验收会议在哪里？")
+                    self.assertIn("松涛厅", imported["answer"])
+                    self.assertTrue(imported["analysis"])
+                    self.assertTrue(any(c["file"] == "观察记录.md" for c in imported["citations"]))
+                    page.locator("#manage").click()
+                    page.once("dialog", lambda d: d.accept())
+                    page.locator(".remove").click()
+                    expect(page.locator("#feedback")).to_contain_text("已移除", timeout=30000)
+                    page.locator("#knowledge").click()
+                    page.reload()
+                    expect(page.locator(".recent")).to_have_count(2)
+                    page.locator(".sources summary").first.click()
+                    expect(page.locator("pre").first).to_contain_text("松涛厅")
+                    after = submit("紫杉项目的验收会议在哪里？")
+                    self.assertNotIn("松涛厅", after["answer"])
+                    page.locator(".recent .open").last.click()
+                    expect(page.locator("article")).to_have_count(2)
                     self.assertFalse(failures, failures)
+                except Exception:
+                    page.screenshot(path=out / "failure.png")
+                    print(failures)
+                    raise
                 finally:
                     browser.close()
 
-        with patch("webbrowser.open"), patch("builtins.input", browser_session):
-            chat_zh.main()
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("resilience.library.DB", Path(folder) / "test.db"),
+            patch("webbrowser.open"),
+            patch("builtins.input", browser_session),
+        ):
+            resources.cache_clear()
+            try:
+                with patch.object(chat_zh, "local", chat_zh.local):
+                    chat_zh.main(port=0)
+            finally:
+                resources.cache_clear()
