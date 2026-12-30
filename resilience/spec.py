@@ -159,6 +159,18 @@ def artifacts():
 {m['note']}"""
         yield ROOT / f"knowledge/{k}.md", card
     yield BASE / "README.md", "\n".join(rows)
+    caps = POLICY["upper"]
+    if (
+        set(caps) != set(METRICS)
+        or caps["Te"] != caps["TD"]
+        or any(caps[k] != 1 for k in ("Ce", "Pe", "PD", "rho", "Pc1", "Pc2"))
+    ):
+        raise ValueError("上下界结构已变化，请重新审核试算卡片")
+    yield ROOT / "knowledge/trial.md", f"""# 【待确认】试算参数与零分母处理
+来源：项目假设 H01–H07，非正式技术指标
+未批准的 {POLICY['id']} 暂以 0 为下界。Te 和 TD 上界 {caps['Te']} s，re 上界 {caps['re']} bit/s，ηd 上界 {caps['eta_d']} bit/s²，Tcon 上界 {caps['Tcon']} s，其他为 1。
+原值除以上界后截断至 [0,1]，越小越好的指标再用 1 减。保留原始值。分母为零、缺项或不合法时整批暂停复核。
+上述归一化阈值是模拟假设。手段评分、稳定判据、异常策略和反馈权重均待确认。"""
 
 
 if __name__ == "__main__":

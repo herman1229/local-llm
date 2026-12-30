@@ -1,4 +1,6 @@
 import unittest
+import hashlib
+from examples.recheck import read, verify
 from copy import deepcopy
 from jsonschema import Draft202012Validator
 from resilience import ROOT
@@ -15,6 +17,23 @@ class EvaluationTests(unittest.TestCase):
             Draft202012Validator.check_schema(spec)
         for path, content in artifacts():
             self.assertEqual(path.read_text("utf-8"), content + "\n", str(path))
+
+    def test_independent_replay(self):
+        result = read(ROOT / "examples/case2.output.json")
+        verify(result)
+        result["runs"][0]["contributions"]["Pe"] = 0
+        with self.assertRaises(ValueError):
+            verify(result)
+
+    def test_source_manifest_if_present(self):
+        manifest = (ROOT / "knowledge/README.md").read_text("utf-8")
+        folder = ROOT / "项目相关技术文档"
+        if folder.exists():
+            for line in manifest.splitlines():
+                if line.startswith(("|A|", "|B|", "|C|", "|D|")):
+                    _, key, name, digest, _ = line.split("|")
+                    actual = hashlib.sha256((folder / (name + ".docx")).read_bytes()).hexdigest()
+                    self.assertEqual(actual.upper(), digest, f"原件 {key} 有变更，需复核引用")
 
     def test_golden(self):
         before = deepcopy(self.data)
